@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>LIGHTFALL — Top-Down Torchlight Survival Horror</title>
+    <meta
+      name="description"
+      content="LIGHTFALL — a slow-paced, claustrophobic top-down 2D HTML5 survival horror game built around throwable fading torches, shadow-casting darkness, and lethal anticipation combat."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main id="game-root">
+      <div id="canvas-mount" aria-label="Lightfall Game Canvas"></div>
+
+      <!-- Minimal Diegetic HUD -->
+      <section id="hud-layer" aria-label="Game HUD">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="hp-group">
+              <span class="hud-label">Vitality</span>
+              <div id="hp-pips" aria-label="Player Health">
+                <span class="hp-pip is-lit"></span>
+                <span class="hp-pip is-lit"></span>
+                <span class="hp-pip is-lit"></span>
+              </div>
+            </div>
+            <div id="key-badge">NO KEY</div>
+          </div>
+
+          <div class="hud-right">
+            <button id="btn-god-mode" class="hud-chip-btn" type="button">GOD MODE [G]</button>
+            <button id="btn-skip-floor" class="hud-chip-btn" type="button">NEXT LEVEL [L]</button>
+            <button id="btn-mute" class="hud-chip-btn" type="button">AUDIO ON [M]</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div id="status-whisper" role="status" aria-live="polite"></div>
+          <div class="belt-row">
+            <div class="torch-belt">
+              <span class="hud-label">Torches</span>
+              <div id="torch-pips" aria-label="Available Torches">
+                <span class="torch-pip is-lit"></span>
+                <span class="torch-pip is-lit"></span>
+                <span class="torch-pip is-lit"></span>
+              </div>
+              <div class="recharge-track" aria-label="Torch Recharge">
+                <div id="torch-recharge-fill"></div>
+              </div>
+            </div>
+            <div class="torch-belt">
+              <span class="hud-label">Light Bomb [E/Shift]</span>
+              <div id="flare-slot" class="flare-orb is-ready" aria-label="Light Bomb Ready"></div>
+              <div class="recharge-track" aria-label="Light Bomb Cooldown">
+                <div id="flare-cd-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-controls-hint">
+            WASD MOVE &nbsp;·&nbsp; LMB SHOVEL &nbsp;·&nbsp; RMB / SPACE TORCH &nbsp;·&nbsp; SHIFT / E LIGHT BOMB &nbsp;·&nbsp; ESC PAUSE
+          </div>
+        </div>
+      </section>
+
+      <!-- Title Overlay -->
+      <section id="overlay-title" class="overlay is-visible" aria-label="Title Screen">
+        <div class="overlay-card">
+          <span class="eyebrow">Floor I — The Sunken Cellar</span>
+          <h1 class="title-heading">LIGHTFALL</h1>
+          <p class="subtitle-copy">
+            The dark is suffocating. Strike blindly in shadow and your blow barely grazes. Cast
+            torches or fire an overhead Light Bomb to expose the undead, find the Rusted Key, and
+            unlock the Iron Gate.
+          </p>
+          <div class="controls-grid">
+            <div class="control-item">
+              <span class="control-key">W A S D</span>
+              <span class="control-desc">Move slowly</span>
+            </div>
+            <div class="control-item">
+              <span class="control-key">LEFT-CLICK</span>
+              <span class="control-desc">Shovel (sparks &amp; strikes)</span>
+            </div>
+            <div class="control-item">
+              <span class="control-key">RIGHT-CLICK / SPACE</span>
+              <span class="control-desc">Throw Fading Torch</span>
+            </div>
+            <div class="control-item">
+              <span class="control-key">SHIFT / E</span>
+              <span class="control-desc">Overhead Light Bomb (6.5s)</span>
+            </div>
+          </div>
+          <button id="btn-start" class="btn-primary" type="button">DESCEND INTO THE DARK</button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay" aria-label="Pause Menu">
+        <div class="overlay-card">
+          <span class="eyebrow">The Sunken Cellar</span>
+          <h2 class="title-heading">PAUSED</h2>
+          <p class="subtitle-copy">Catch your breath. Something is still listening in the dark.</p>
+          <button id="btn-resume" class="btn-primary" type="button">RETURN TO THE DARK</button>
+          <button id="btn-pause-restart" class="btn-secondary" type="button">RESTART FLOOR [R]</button>
+        </div>
+      </section>
+
+      <!-- Death Overlay -->
+      <section id="overlay-death" class="overlay" aria-label="Death Screen">
+        <div class="overlay-card">
+          <span class="eyebrow">Your Flame Went Out</span>
+          <h2 class="title-heading is-blood">CONSUMED</h2>
+          <p class="subtitle-copy">
+            The cellar claims another lantern. Throw light before stepping round blind stone, and
+            swing early before they close the gap.
+          </p>
+          <button id="btn-retry" class="btn-primary" type="button">TRY AGAIN [R]</button>
+        </div>
+      </section>
+
+      <!-- Escape Victory Overlay -->
+      <section id="overlay-escape" class="overlay" aria-label="Escape Screen">
+        <div class="overlay-card">
+          <span class="eyebrow">Floor I Cleared</span>
+          <h2 class="title-heading">ESCAPED</h2>
+          <p class="subtitle-copy">
+            The rusted iron gate yields behind you. You emerge into cold night air — alive, for now.
+          </p>
+          <div id="escape-stats"></div>
+          <button id="btn-play-again" class="btn-primary" type="button">DESCEND AGAIN</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

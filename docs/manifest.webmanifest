@@ -1,0 +1,18 @@
+{
+  "name": "LIGHTFALL",
+  "short_name": "LIGHTFALL",
+  "description": "Isometric grimdark pixel-art HTML5 survival horror game.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#030304",
+  "theme_color": "#030304",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
